@@ -199,7 +199,15 @@ footer a{text-decoration:none;font-weight:500;color:var(--ink)}
 #s2 .eyebrow{margin-bottom:12px}
 #s2 .player{margin-top:clamp(18px,2.6vw,28px)}
 @media(max-width:600px){:root{--s:min(64vw,250px)}.cta{width:100%;max-width:340px;justify-content:center}.btn{width:100%;max-width:360px;padding:20px 18px;font-size:13px}.hint{letter-spacing:.22em;font-size:11px}#s1 h1{font-size:clamp(26px,7.4vw,32px);letter-spacing:-.01em}.wa{font-size:11px;letter-spacing:.12em}}
-@media(prefers-reduced-motion:reduce){.gate{display:none}body.pre .page{transform:none;filter:none}body.pre .rv{opacity:1;transform:none}.cta::before{animation:none}}
+@media(prefers-reduced-motion:reduce){
+ body.pre .page{transform:none;filter:none}body.pre .rv{opacity:1;transform:none}.cta::before{animation:none}
+ /* Reduced-motion / iOS "Reduce Motion": keep a calm seal reveal (opacity only), no 3D swing, parallax, drift or shake */
+ .gate .half{opacity:1!important;animation:none!important}
+ .gate .amb,.gate .beam,.gate .sweep,.gate .seam,.gate .dust i,.gate .floor{animation:none!important}
+ .gate.s-crack .door.l .half,.gate.s-crack .door.r .half,.gate.s-crack .cracks path{animation:none!important}
+ .gate.s-open .door.l,.gate.s-open .door.r{animation:none!important;transform:none!important;filter:none!important}
+ .gate.calm-out{opacity:0;transition:opacity .6s ease}
+}
 </style>
 </head>
 <body class="pre locked">
@@ -451,7 +459,19 @@ window.SEAL_CONFIG=window.SEAL_CONFIG||{
   },760);
  }
  if(already){g.classList.add('gone');b.classList.remove('pre','locked');b.classList.add('go');startCode();document.getElementById('s1').hidden=true;document.getElementById('s2').hidden=false;buildPlayer();return}
- if(reduce){g.classList.add('gone');b.classList.remove('pre','locked');startCode();return}
+ if(reduce){
+  requestAnimationFrame(function(){g.classList.add('s-in')});
+  var calmGo=function(){
+   if(opened)return;opened=true;timers.forEach(clearTimeout);timers=[];
+   b.classList.remove('pre');b.classList.add('go');g.classList.add('calm-out');
+   startCode();
+   T(function(){g.classList.add('gone');b.classList.remove('locked')},650);
+  };
+  T(calmGo,2600);
+  g.addEventListener('click',calmGo);
+  document.getElementById('skip').addEventListener('click',function(e){e.stopPropagation();calmGo()});
+  return;
+ }
  requestAnimationFrame(function(){g.classList.add('s-in')});
  T(open,5600);
  g.addEventListener('click',open);
